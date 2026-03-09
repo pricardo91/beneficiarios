@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +34,7 @@ public interface BeneficiarioAPI {
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor",
                     content = @Content(schema = @Schema(implementation = ErrorApiResponse.class)))
     })
+    @Tag(name = "Beneficiários", description = "Endpoints para gerenciamento de beneficiários")
     @PostMapping("/cadastrarBeneficiario")
     @ResponseStatus(HttpStatus.CREATED)
     BeneficiarioResponse cria(@RequestBody @Valid BeneficiarioCreateRequest beneficiarioCreateRequest);
@@ -47,6 +49,7 @@ public interface BeneficiarioAPI {
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor",
                     content = @Content(schema = @Schema(implementation = ErrorApiResponse.class)))
     })
+    @Tag(name = "Beneficiários", description = "Endpoints para gerenciamento de beneficiários")
     @GetMapping("/exibirTodosBeneficiarios")
     @ResponseStatus(HttpStatus.OK)
     List<BeneficiarioResponse> exibirTodosBeneficiarios();
@@ -63,6 +66,7 @@ public interface BeneficiarioAPI {
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor",
                     content = @Content(schema = @Schema(implementation = ErrorApiResponse.class)))
     })
+    @Tag(name = "Beneficiários", description = "Endpoints para gerenciamento de beneficiários")
     @GetMapping("/exibirDocumentosBeneficiario/{idBeneficiario}")
     @ResponseStatus(HttpStatus.OK)
     List<DocumentoResponse> exibirDocumentosBeneficiario(@PathVariable UUID idBeneficiario);
@@ -81,6 +85,7 @@ public interface BeneficiarioAPI {
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor",
                     content = @Content(schema = @Schema(implementation = ErrorApiResponse.class)))
     })
+    @Tag(name = "Beneficiários", description = "Endpoints para gerenciamento de beneficiários")
     @PatchMapping("/atualizarCadastroBeneficiario/{idBeneficiario}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void atualizarCadastroBeneficiario(@PathVariable UUID idBeneficiario,
@@ -98,6 +103,7 @@ public interface BeneficiarioAPI {
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor",
                     content = @Content(schema = @Schema(implementation = ErrorApiResponse.class)))
     })
+    @Tag(name = "Beneficiários", description = "Endpoints para gerenciamento de beneficiários")
     @DeleteMapping("/deletarBeneficiario/{idBeneficiario}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deletarBeneficiario(@PathVariable UUID idBeneficiario);
