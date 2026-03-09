@@ -28,5 +28,6 @@ public class BeneficiarioCreateRequest {
     @Past(message = "Data de nascimento deve ser uma data no passado")
     private LocalDate dataNascimento;
 
+    @NotEmpty(message = "Pelo menos um documento é obrigatório")
     private List<DocumentoCreateRequest> documentos;
 }
