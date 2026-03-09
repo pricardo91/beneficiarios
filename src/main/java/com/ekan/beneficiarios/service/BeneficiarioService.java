@@ -7,7 +7,6 @@ import com.ekan.beneficiarios.api.dto.out.DocumentoResponse;
 import com.ekan.beneficiarios.api.mapper.BeneficiarioMapper;
 import com.ekan.beneficiarios.api.mapper.DocumentoMapper;
 import com.ekan.beneficiarios.domain.Beneficiario;
-import com.ekan.beneficiarios.domain.Documento;
 import com.ekan.beneficiarios.exception.BeneficiarioNotFoundException;
 import com.ekan.beneficiarios.repository.BeneficiarioRepository;
 import jakarta.transaction.Transactional;
@@ -16,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -43,28 +41,20 @@ public class BeneficiarioService {
     }
 
     @Transactional
-    public BeneficiarioResponse criarNovoBeneficiario(BeneficiarioCreateRequest beneficiarioCreateRequest) {
+    public BeneficiarioResponse criarNovoBeneficiario(BeneficiarioCreateRequest request) {
 
         log.info("[start] - {} - criarNovoBeneficiario", getClass().getSimpleName());
+        Beneficiario beneficiario = beneficiarioMapper.toDomain(request);
 
-        Beneficiario beneficiarioRequest = beneficiarioMapper.toDomain(beneficiarioCreateRequest);
-        Beneficiario beneficiarioSalvo = beneficiarioRepository.save(beneficiarioRequest);
-
-        List<Documento> documentos = new ArrayList<>(beneficiarioCreateRequest.getDocumentos()
+        request.getDocumentos()
                 .stream()
-                .map(doc -> {
-                    Documento documento = documentoMapper.toDomain(doc);
-                    documento.setBeneficiario(beneficiarioSalvo);
-                    return documento;
-                })
-                .toList());
+                .map(documentoMapper::toDomain)
+                .forEach(beneficiario::adicionarDocumento);
 
-        beneficiarioSalvo.setDocumentos(documentos);
-        beneficiarioRepository.save(beneficiarioSalvo);
+        Beneficiario salvo = beneficiarioRepository.save(beneficiario);
+
         log.info("[end] - {} - criarNovoBeneficiario", getClass().getSimpleName());
-
-        return beneficiarioMapper.toResponse(beneficiarioSalvo);
-
+        return beneficiarioMapper.toResponse(salvo);
     }
 
     public List<DocumentoResponse> exibirTodosDocumentos(UUID idBeneficiario) {
