@@ -5,8 +5,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
@@ -24,6 +27,22 @@ public class GlobalExceptionHandler {
                 .path(request.getMethod() + ": " + request.getRequestURI())
                 .build();
         return ResponseEntity.status(ex.getHttpStatus()).body(errorApiResponse);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorApiResponse> handlerMethodArgumentNotValidException(MethodArgumentNotValidException ex, HttpServletRequest request){
+        log.error("[erro] - {} - {}", ex.getClass().getSimpleName(), ex.getMessage());
+        ErrorApiResponse errorApiResponse = ErrorApiResponse.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .message(ex.getBindingResult().getFieldErrors()
+                        .stream()
+                        .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                        .collect(Collectors.joining(" | ")))
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .description("Request body inválido!")
+                .path(request.getMethod() + ": " + request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorApiResponse);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
